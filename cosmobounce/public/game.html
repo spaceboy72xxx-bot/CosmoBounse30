@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CosmoBounce 30 — Alien Worlds</title>
+  <style>
+    :root {
+      --bg: #070514; --panel: #120f29; --border: #2c2459;
+      --cyan: #22d3ee; --green: #34d399; --pink: #f43f5e;
+      --gold: #fbbf24; --purple: #a855f7; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 20% 10%, rgba(168,85,247,0.22) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 25%, rgba(34,211,238,0.16) 0%, transparent 45%),
+                  linear-gradient(180deg, #120b2e 0%, var(--bg) 75%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex; justify-content: center; padding: 8px 12px 14px;
+    }
+    .app { width: 100%; max-width: 410px; display: flex; flex-direction: column; gap: 6px; }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: grid; place-items: center; font-size: 17px;
+      box-shadow: 0 0 14px rgba(168,85,247,0.45);
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .sub { font-size: 11px; color: var(--cyan); font-weight: 700; }
+    .actions { display: flex; gap: 5px; }
+    .pill-btn {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      border-radius: 9px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.active { border-color: var(--cyan); color: var(--cyan); }
+    .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .hud-box {
+      background: rgba(18,15,41,0.9); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 4px; text-align: center;
+    }
+    .hud-label { font-size: 9px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+    .hud-val { font-size: 13.5px; font-weight: 800; margin-top: 1px; }
+    .coop-bar {
+      background: rgba(18,15,41,0.9); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 10px;
+    }
+    .coop-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+    .bar-bg { height: 7px; background: #070514; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--purple), var(--cyan), var(--green)); transition: width 0.25s ease; }
+    .bar-fill.boss { background: linear-gradient(90deg, #ef4444, #f59e0b, #fbbf24); }
+    .arena-wrap {
+      position: relative; width: 100%; max-width: 390px; aspect-ratio: 360 / 430;
+      max-height: 55vh; margin: 0 auto; background: #09061a; border: 2px solid #3a2e72;
+      border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.65); touch-action: none;
+    }
+    .arena-wrap.shake { animation: shake 0.2s ease; }
+    @keyframes shake { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(-3px,2px); } 50% { transform: translate(3px,-2px); } 75% { transform: translate(-2px,-2px); } }
+    canvas { width: 100%; height: 100%; display: block; }
+    .launch-hint {
+      position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%);
+      background: rgba(14,11,36,0.9); border: 1.5px solid var(--cyan); color: var(--cyan);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      box-shadow: 0 0 18px rgba(34,211,238,0.4); pointer-events: auto; cursor: pointer; animation: pulseHint 1.2s infinite ease-in-out;
+    }
+    .launch-hint.hidden { display: none; }
+    @keyframes pulseHint { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+    .boss-banner {
+      position: absolute; top: 12%; left: 50%; transform: translateX(-50%);
+      background: rgba(127,29,29,0.92); border: 1.5px solid #fbbf24; color: #fef08a;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      pointer-events: none; opacity: 0; transition: opacity 0.3s ease; white-space: nowrap; z-index: 5;
+    }
+    .boss-banner.show { opacity: 1; }
+    .slide-pad {
+      position: relative; width: 100%; max-width: 390px; height: 60px; margin: 2px auto 0;
+      background: linear-gradient(180deg, #1b1540 0%, #0d0a24 100%); border: 1.5px solid #3b2f75;
+      border-radius: 16px; display: flex; align-items: center; justify-content: center;
+      touch-action: none; box-shadow: 0 4px 0 #070514, inset 0 1px 0 rgba(255,255,255,0.14); overflow: hidden;
+    }
+    .slide-track-line { position: absolute; left: 20px; right: 20px; height: 4px; background: rgba(34,211,238,0.2); border-radius: 999px; pointer-events: none; }
+    .slide-label { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #a5f3fc; opacity: 0.85; pointer-events: none; }
+    .slide-knob {
+      position: absolute; width: 68px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34,211,238,0.28), rgba(168,85,247,0.3));
+      border: 1.5px solid rgba(34,211,238,0.7); box-shadow: 0 0 14px rgba(34,211,238,0.28);
+      pointer-events: none; transform: translateX(-50%);
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(5,4,15,0.86); backdrop-filter: blur(4px);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 360px; max-height: 85vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px; text-align: center;
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 20px; }
+    .share-box {
+      background: #070514; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 12px; text-align: left;
+      white-space: pre-line; margin: 12px 0 14px; color: #e2e8f0;
+    }
+    .modal-actions { display: flex; gap: 8px; }
+    .btn { flex: 1; padding: 11px; border-radius: 11px; border: 1px solid var(--border); background: #1b1640; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn.primary { background: linear-gradient(135deg, var(--cyan), var(--purple)); border: none; color: #fff; }
+    .world-group { text-align: left; margin-bottom: 10px; background: #0b0820; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+    .world-title { font-size: 11px; font-weight: 800; color: var(--cyan); margin-bottom: 6px; }
+    .lvl-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .lvl-btn { padding: 8px 0; border-radius: 8px; border: 1px solid #2c2459; background: #181338; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .lvl-btn.boss-lvl { border-color: #f59e0b; background: linear-gradient(135deg, #451a03, #78350f); color: #fde68a; }
+    .lvl-btn.locked { opacity: 0.35; cursor: not-allowed; }
+    .lvl-btn.current { box-shadow: 0 0 0 2px #22d3ee; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">🛸</div>
+        <div>
+          <h1>CosmoBounce 30</h1>
+          <div class="sub" id="worldLabel">World 1 • Nebula Prime</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="pill-btn" id="levelsBtn">Levels</button>
+        <button class="pill-btn" id="modeBtn">Practice</button>
+        <button class="pill-btn" id="soundBtn">🔊</button>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="hud-box"><div class="hud-label">Score</div><div class="hud-val" id="scoreVal">0</div></div>
+      <div class="hud-box"><div class="hud-label">Level</div><div class="hud-val" id="levelVal">1 / 30</div></div>
+      <div class="hud-box"><div class="hud-label">Balls</div><div class="hud-val" id="livesVal">🟢🟢🟢</div></div>
+      <div class="hud-box"><div class="hud-label">Streak</div><div class="hud-val" id="streakVal">🔥 0d</div></div>
+    </div>
+    <div class="coop-bar">
+      <div class="coop-top">
+        <span id="barTitle">🌌 <b>Galaxy Progress:</b> Level 1 / 30</span>
+        <span style="color:#fbbf24;font-weight:800;" id="bestText">Best: 0</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="topBarFill"></div></div>
+    </div>
+    <div class="arena-wrap" id="arenaWrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="boss-banner" id="bossBanner">⚠️ BOSS APPROACHING!</div>
+      <div class="launch-hint" id="launchHint">TAP TO LAUNCH 🚀</div>
+    </div>
+    <div class="slide-pad" id="slidePad">
+      <div class="slide-track-line"></div>
+      <div class="slide-knob" id="slideKnob"></div>
+      <div class="slide-label">◀ SLIDE TO MOVE ▶</div>
+    </div>
+  </div>
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h2 id="modalTitle">Stage Clear! 🚀</h2>
+      <div id="modalSub" style="color:#34d399;font-size:12px;font-weight:800;"></div>
+      <div class="share-box" id="shareBox"></div>
+      <div class="modal-actions">
+        <button class="btn" id="modalSecondaryBtn">Post Score</button>
+        <button class="btn primary" id="modalPrimaryBtn">Next Level ▶</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-bg" id="levelsModal">
+    <div class="modal">
+      <h2>Galaxy Map (30 Levels) 🌌</h2>
+      <p id="lvlMapHint" style="font-size:11px;color:#94a3b8;margin:4px 0 10px;"></p>
+      <div id="levelsGrid"></div>
+      <button class="btn" id="closeLevelsBtn" style="width:100%;margin-top:6px;">Close</button>
+    </div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

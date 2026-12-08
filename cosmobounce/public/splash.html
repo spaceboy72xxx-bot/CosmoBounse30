@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CosmoBounce 30</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 15%, rgba(168,85,247,0.35), transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(34,211,238,0.25), transparent 50%),
+                  linear-gradient(180deg, #150c36 0%, #070514 100%);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 390px; background: rgba(18, 15, 41, 0.92);
+      border: 1.5px solid #3b2f75; border-radius: 18px; padding: 18px; text-align: center;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; color: #22d3ee; background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.35); padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+    h1 { margin: 0 0 6px; font-size: 24px; font-weight: 900; }
+    p { margin: 0 0 12px; font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+    .stats { background: #09061a; border: 1px solid #2c2459; border-radius: 12px; padding: 10px; margin-bottom: 14px; font-size: 12px; text-align: left; }
+    .stats b { color: #fbbf24; }
+    .play-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; cursor: pointer;
+      background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff;
+      font-size: 16px; font-weight: 900; letter-spacing: 0.4px;
+      box-shadow: 0 6px 20px rgba(34,211,238,0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">🛸 DAILY ALIEN BREAKER • 30 LEVELS</div>
+    <h1>CosmoBounce 30</h1>
+    <p>Bounce plasma orbs across <b>6 Alien Worlds</b>, defeat <b>6 Unique Bosses</b>, and climb today's Subreddit Leaderboard!</p>
+    <div class="stats">
+      <div id="userLine" style="color:#34d399;font-weight:700;margin-bottom:4px;">Ready to launch!</div>
+      <div id="raidStat" style="color:#a5f3fc;margin-bottom:6px;">👾 Daily Galaxy Raid Active</div>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:3px;">🏆 TODAY'S TOP PLAYERS:</div>
+      <div id="lbList">Loading scores...</div>
+    </div>
+    <button class="play-btn" id="playBtn">🚀 PLAY COSMOBOUNCE 30</button>
+  </div>
+  <script type="module" src="splash.js"></script>
+</body>
+</html>
